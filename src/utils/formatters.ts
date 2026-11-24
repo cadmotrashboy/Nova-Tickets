@@ -70,6 +70,19 @@ export function maskCPF(cpf: string): string {
   return cpf;
 }
 
+export function formatCEP(value: string): string {
+  const digits = value.replace(/\D/g, '').slice(0, 8);
+  return digits.replace(/(\d{5})(\d)/, '$1-$2');
+}
+
+export function formatPhone(value: string): string {
+  const digits = value.replace(/\D/g, '').slice(0, 11);
+  if (digits.length <= 10) {
+    return digits.replace(/(\d{2})(\d{4})(\d)/, '($1) $2-$3');
+  }
+  return digits.replace(/(\d{2})(\d{5})(\d)/, '($1) $2-$3');
+}
+
 /**
  * Gera um slug amigável para URLs a partir do título do evento
  * Ex: "Show do Metallica 2026 - Edição SP!" -> "show-do-metallica-2026-edicao-sp"

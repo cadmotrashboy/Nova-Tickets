@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Building2, ShieldCheck, CreditCard, Wallet, Save, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Building2, ShieldCheck, CreditCard, Wallet, Save, Loader2, CheckCircle2, AlertCircle, Sparkles, ExternalLink } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import type { Organizer } from '../../types/database';
 import { formatDocument } from '../../utils/formatters';
@@ -163,8 +163,22 @@ export const FinancialSettings: React.FC<FinancialSettingsProps> = ({ organizer,
               />
             </div>
             <p className="text-[11px] text-gray-500 mt-1">
-              Identificador da conta recebedora na gateway de pagamento para split automático em D+2.
+              Identificador da conta recebedora no Asaas para split de pagamentos automático.
             </p>
+
+            {/* Caixa Informativa sobre como obter o Wallet ID */}
+            <div className="p-4 bg-blue-50/70 border border-blue-200/80 rounded-xl text-xs text-blue-900 space-y-1.5 mt-3">
+              <div className="flex items-center gap-2 font-bold text-blue-950">
+                <Sparkles className="w-4 h-4 text-blue-600 flex-shrink-0" />
+                <span>Como localizar seu Wallet ID no Asaas?</span>
+              </div>
+              <p className="text-[11px] leading-relaxed text-blue-800">
+                1. Acesse o painel da sua conta no Asaas (<strong>asaas.com</strong> ou <strong>sandbox.asaas.com</strong>).<br />
+                2. No menu lateral, acesse <strong>Minha Conta &gt; Integrações &gt; Chaves de API</strong>.<br />
+                3. Copie o identificador da sua conta ou subconta (ex: <code>rec_...</code> ou o ID da carteira) e cole aqui.<br />
+                4. Pronto! Quando preenchido, os ingressos vendidos do seu evento serão repassados automaticamente via Split para a sua conta.
+              </p>
+            </div>
           </div>
 
           <div className="pt-4 border-t border-gray-100 flex justify-end">

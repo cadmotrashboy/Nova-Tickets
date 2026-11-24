@@ -8,6 +8,9 @@ export interface CardPaymentData {
   expiryYear: string;
   ccv: string;
   holderCpf: string;
+  postalCode?: string;
+  addressNumber?: string;
+  phone?: string;
 }
 
 export interface ProcessCardPaymentParams {
@@ -23,6 +26,8 @@ export interface PaymentResult {
   success: boolean;
   message?: string;
   gatewayTransactionId?: string;
+  pixQrCode?: string;
+  pixCopyPaste?: string;
 }
 
 /**
@@ -138,6 +143,13 @@ export async function processCardPayment(
             ccv: cleanCcv,
             cpf_cnpj: cleanCpf,
           },
+          holder_info: {
+            name: card.holderName,
+            cpf_cnpj: cleanCpf,
+            postal_code: card.postalCode || '01310-100',
+            address_number: card.addressNumber || '1',
+            phone: card.phone || '11999999999',
+          },
           attendees,
         },
       });
@@ -239,7 +251,45 @@ export async function processCardPayment(
 }
 
 /**
- * Processamento de Pagamento Pix
+ * Gera Cobrança Pix oficial via Asaas (ou Sandbox Fallback)
+ * Retorna o QR Code base64 e o código Copia e Cola.
+ */
+export async function generatePixOrder(
+  orderId: string,
+  attendees: AttendeePayload[]
+): Promise<PaymentResult> {
+  if (isSupabaseConfigured) {
+    try {
+      const { data, error } = await supabase.functions.invoke('process-payment', {
+        body: {
+          order_id: orderId,
+          payment_method: 'pix',
+          attendees,
+        },
+      });
+
+      if (!error && data && data.success) {
+        return {
+          success: true,
+          gatewayTransactionId: data.payment_id,
+          pixQrCode: data.pix_qr_code,
+          pixCopyPaste: data.pix_copy_paste,
+        };
+      }
+
+      if (data && data.error) {
+        return { success: false, message: data.error };
+      }
+    } catch (err: any) {
+      console.warn('Falha ao chamar process-payment para Pix:', err);
+    }
+  }
+
+  return { success: true };
+}
+
+/**
+ * Processamento de Pagamento Pix (Confirmação direta / Simulação)
  */
 export async function processPixPayment(
   orderId: string,

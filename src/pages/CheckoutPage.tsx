@@ -23,8 +23,8 @@ import { QRCodeSVG } from 'qrcode.react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import type { Order, OrderItem, Event, TicketBatch, AttendeePayload, PaymentMethod } from '../types/database';
 import { useAuth } from '../context/AuthContext';
-import { formatCurrency, formatCPF, formatShortDate } from '../utils/formatters';
-import { processCardPayment, processPixPayment } from '../services/paymentService';
+import { formatCurrency, formatCPF, formatShortDate, formatCEP, formatPhone } from '../utils/formatters';
+import { processCardPayment, processPixPayment, generatePixOrder } from '../services/paymentService';
 import { InteractiveCardPreview } from '../components/checkout/InteractiveCardPreview';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
@@ -66,6 +66,9 @@ export const CheckoutPage: React.FC = () => {
   const [cardExpiry, setCardExpiry] = useState(''); // MM/AA
   const [cardCvv, setCardCvv] = useState('');
   const [cardCpf, setCardCpf] = useState('');
+  const [cardPostalCode, setCardPostalCode] = useState('');
+  const [cardAddressNumber, setCardAddressNumber] = useState('');
+  const [cardPhone, setCardPhone] = useState('');
   const [installments, setInstallments] = useState<number>(1);
 
   // Estados de feedback
@@ -335,6 +338,9 @@ export const CheckoutPage: React.FC = () => {
           expiryYear: year || '',
           ccv: cardCvv,
           holderCpf: cardCpf,
+          postalCode: cardPostalCode,
+          addressNumber: cardAddressNumber,
+          phone: cardPhone,
         },
         installments: paymentTab === 'debit_card' ? 1 : installments,
         attendees: attendeesPayload,
@@ -944,6 +950,53 @@ export const CheckoutPage: React.FC = () => {
                       placeholder="000.000.000-00"
                       className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition"
                     />
+                  </div>
+
+                  {/* Campos de Antifraude Asaas (CEP, Número e Celular) */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                        CEP *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        maxLength={9}
+                        value={cardPostalCode}
+                        onChange={(e) => setCardPostalCode(formatCEP(e.target.value))}
+                        placeholder="00000-000"
+                        className="w-full px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                        Número *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={cardAddressNumber}
+                        onChange={(e) => setCardAddressNumber(e.target.value)}
+                        placeholder="123"
+                        className="w-full px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                        Celular / WhatsApp *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        maxLength={15}
+                        value={cardPhone}
+                        onChange={(e) => setCardPhone(formatPhone(e.target.value))}
+                        placeholder="(11) 99999-9999"
+                        className="w-full px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition"
+                      />
+                    </div>
                   </div>
 
                   {/* Seletor de Parcelamento (Apenas Crédito) */}
