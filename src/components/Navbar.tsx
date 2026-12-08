@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
   Ticket, 
@@ -9,10 +9,12 @@ import {
   LogOut, 
   Menu, 
   X,
-  Compass
+  Compass,
+  Loader2
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { AuthModal } from './AuthModal';
+import { findNearestBrazilianCity } from '../utils/location';
 
 interface NavbarProps {
   onSearch?: (term: string, city: string) => void;
@@ -31,6 +33,16 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [term, setTerm] = useState(initialSearch);
   const [city, setCity] = useState(initialCity);
+  const [locationLoading, setLocationLoading] = useState(false);
+  const [locationMessage, setLocationMessage] = useState('');
+
+  useEffect(() => {
+    setTerm(initialSearch);
+  }, [initialSearch]);
+
+  useEffect(() => {
+    setCity(initialCity);
+  }, [initialCity]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,6 +51,45 @@ export const Navbar: React.FC<NavbarProps> = ({
     } else {
       navigate(`/?q=${encodeURIComponent(term)}&city=${encodeURIComponent(city)}`);
     }
+  };
+
+  const handleUseLocation = () => {
+    if (!navigator.geolocation) {
+      setLocationMessage('Localização não suportada neste navegador.');
+      return;
+    }
+
+    setLocationLoading(true);
+    setLocationMessage('');
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const nearestCity = findNearestBrazilianCity(
+          position.coords.latitude,
+          position.coords.longitude,
+        );
+
+        setCity(nearestCity.name);
+        onSearch?.(term, nearestCity.name);
+        setLocationMessage(`Eventos próximos a ${nearestCity.name}`);
+        setLocationLoading(false);
+      },
+      (error) => {
+        setLocationLoading(false);
+        if (error.code === error.PERMISSION_DENIED) {
+          setLocationMessage('Permissão de localização negada.');
+        } else if (error.code === error.POSITION_UNAVAILABLE) {
+          setLocationMessage('Não foi possível obter sua localização.');
+        } else {
+          setLocationMessage('Tempo esgotado ao obter sua localização.');
+        }
+      },
+      {
+        enableHighAccuracy: false,
+        timeout: 10000,
+        maximumAge: 300000,
+      },
+    );
   };
 
   return (
@@ -84,10 +135,23 @@ export const Navbar: React.FC<NavbarProps> = ({
               <div className="h-6 w-[1px] bg-gray-200" />
 
               <div className="w-44 flex items-center px-4 py-2">
-                <MapPin className="w-4 h-4 text-gray-400 mr-2 flex-shrink-0" />
+                <button
+                  type="button"
+                  onClick={handleUseLocation}
+                  className="p-1 mr-1 text-gray-400 hover:text-blue-600 transition"
+                  title="Usar minha localização"
+                  disabled={locationLoading}
+                >
+                  {locationLoading ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <MapPin className="w-4 h-4" />
+                  )}
+                </button>
                 <input
                   type="text"
                   value={city}
+                  title={locationMessage || 'Cidade'}
                   onChange={(e) => {
                     setCity(e.target.value);
                     onSearch?.(term, e.target.value);
@@ -194,6 +258,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                   className="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-blue-500"
                 />
               </div>
+              <button
+                type="button"
+                onClick={handleUseLocation}
+                className="px-3 py-2 bg-blue-50 text-blue-700 border border-blue-200 rounded-xl"
+                title={locationMessage || 'Usar minha localização'}
+                disabled={locationLoading}
+              >
+                {locationLoading ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <MapPin className="w-4 h-4" />
+                )}
+              </button>
               <button
                 type="submit"
                 className="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-semibold"

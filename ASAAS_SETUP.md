@@ -63,25 +63,27 @@ supabase functions deploy payment-webhook --no-verify-jwt
 
 ## 4. Regras de Split de Pagamento por Produtor
 
-O Nova Tickets calcula automaticamente a retenção da taxa da plataforma e o valor líquido do produtor:
-- `platform_fee_amount`: valor retido pela plataforma Nova Tickets (ex: 10%).
-- `organizer_amount`: valor líquido a ser transferido para a conta do organizador.
+O Nova Tickets divide automaticamente cada venda de ingressos:
+- `platform_fee_amount`: 8% reservado à conta principal/administrativa da plataforma.
+- `organizer_amount`: 92% repassado ao produtor; essa é a parcela disponível para saque.
 
 ### Como o organizador configura o Split:
 1. O produtor acessa `/dashboard` > **Configurações Financeiras**.
 2. No campo **ID da Carteira no Gateway (Wallet ID / Split)**, insere o identificador da sua conta Asaas (ex: `rec_...` ou `c839f...`).
-3. Quando este campo estiver preenchido, a Edge Function `process-payment` enviará a regra de Split:
+3. Quando este campo estiver preenchido, a Edge Function `process-payment` enviará a regra de Split de 92%:
    ```json
    {
      "split": [
        {
          "walletId": "organizer_wallet_id",
-         "fixedValue": 180.00
+         "fixedValue": 184.00
        }
      ]
    }
    ```
-4. O Asaas dividirá automaticamente os valores no momento do pagamento!
+4. Em uma venda de R$ 200,00, o Asaas repassará R$ 184,00 para a carteira do produtor. Os R$ 16,00 restantes não entram na carteira do produtor e ficam na conta principal da plataforma.
+
+> Após atualizar uma instalação existente, execute novamente a definição da função `public.reserve_tickets` da seção 4 do arquivo `supabase_schema.sql` no SQL Editor do Supabase. Novos pedidos terão a divisão de 92%/8%; pedidos já criados mantêm os valores gravados anteriormente.
 
 ---
 

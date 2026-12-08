@@ -144,7 +144,7 @@ export const FinancialSettings: React.FC<FinancialSettingsProps> = ({ organizer,
               />
             </div>
             <p className="text-[11px] text-gray-500 mt-1">
-              Os valores correspondentes a <code>organizer_amount</code> são transferidos para esta chave.
+              Esta chave recebe 92% do valor das vendas. Os 8% restantes ficam na conta administrativa da plataforma e não podem ser sacados pelo produtor.
             </p>
           </div>
 
@@ -176,7 +176,7 @@ export const FinancialSettings: React.FC<FinancialSettingsProps> = ({ organizer,
                 1. Acesse o painel da sua conta no Asaas (<strong>asaas.com</strong> ou <strong>sandbox.asaas.com</strong>).<br />
                 2. No menu lateral, acesse <strong>Minha Conta &gt; Integrações &gt; Chaves de API</strong>.<br />
                 3. Copie o identificador da sua conta ou subconta (ex: <code>rec_...</code> ou o ID da carteira) e cole aqui.<br />
-                4. Pronto! Quando preenchido, os ingressos vendidos do seu evento serão repassados automaticamente via Split para a sua conta.
+                4. Pronto! Quando preenchido, 92% do valor de cada venda será repassado automaticamente via Split para sua conta. Os 8% restantes ficam na conta principal da plataforma.
               </p>
             </div>
           </div>

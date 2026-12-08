@@ -69,7 +69,6 @@ export const EventManager: React.FC<EventManagerProps> = ({
   const [batchForm, setBatchForm] = useState({
     name: '',
     price: '',
-    fee_percentage: '10',
     total_quantity: '100',
     sales_start: '',
     sales_end: '',
@@ -276,7 +275,6 @@ export const EventManager: React.FC<EventManagerProps> = ({
     setBatchForm({
       name: '1º Lote',
       price: '50.00',
-      fee_percentage: '10',
       total_quantity: '100',
       sales_start: startSales.toISOString().slice(0, 16),
       sales_end: endSales.toISOString().slice(0, 16),
@@ -292,7 +290,6 @@ export const EventManager: React.FC<EventManagerProps> = ({
     setErrorMessage(null);
 
     const price = parseFloat(batchForm.price);
-    const fee = parseFloat(batchForm.fee_percentage);
     const qty = parseInt(batchForm.total_quantity, 10);
     const salesStart = new Date(batchForm.sales_start);
     const salesEnd = new Date(batchForm.sales_end);
@@ -321,7 +318,7 @@ export const EventManager: React.FC<EventManagerProps> = ({
           event_id: selectedEvent.id,
           name: batchForm.name.trim(),
           price: Number(price.toFixed(2)),
-          fee_percentage: Number(fee.toFixed(2)),
+          fee_percentage: 8,
           total_quantity: qty,
           available_quantity: qty, // Lote novo começa com 100% disponível
           sales_start: salesStart.toISOString(),
@@ -858,7 +855,7 @@ export const EventManager: React.FC<EventManagerProps> = ({
                               {formatCurrency(batch.price)}
                             </span>
                             <span className="text-[10px] text-gray-500 font-medium">
-                              Taxa: {batch.fee_percentage}% ({formatCurrency((batch.price * batch.fee_percentage) / 100)})
+                              Taxa da plataforma: 8% ({formatCurrency((batch.price * 0.08))})
                             </span>
                           </div>
 
@@ -953,19 +950,9 @@ export const EventManager: React.FC<EventManagerProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                    Taxa (%)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    min="0"
-                    max="100"
-                    required
-                    value={batchForm.fee_percentage}
-                    onChange={(e) => setBatchForm({ ...batchForm, fee_percentage: e.target.value })}
-                    className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-blue-600 transition"
-                  />
+                  <p className="text-xs text-gray-600 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2">
+                    Taxa da plataforma fixa: 8% (o produtor recebe 92% das vendas).
+                  </p>
                 </div>
               </div>
 

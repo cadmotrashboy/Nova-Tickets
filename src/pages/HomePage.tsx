@@ -17,6 +17,7 @@ import type { Event } from '../types/database';
 import { formatShortDate, formatCurrency } from '../utils/formatters';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
+import { normalizeLocationText } from '../utils/location';
 
 // Dados de demonstração padrão para quando o banco ainda não tiver registros semeados
 const DEMO_EVENTS: (Event & { minPrice?: number })[] = [
@@ -143,12 +144,20 @@ export const HomePage: React.FC = () => {
       ev.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       (ev.description && ev.description.toLowerCase().includes(searchTerm.toLowerCase()));
 
-    const matchesCity =
-      !searchCity ||
-      (ev.address && ev.address.toLowerCase().includes(searchCity.toLowerCase())) ||
-      (ev.location_name && ev.location_name.toLowerCase().includes(searchCity.toLowerCase()));
+    const normalizedCity = normalizeLocationText(searchCity);
+    const eventLocation = normalizeLocationText(
+      `${ev.location_name || ''} ${ev.address || ''}`,
+    );
+    const matchesCity = !normalizedCity || eventLocation.includes(normalizedCity);
 
-    return matchesTerm && matchesCity;
+    const eventContent = normalizeLocationText(
+      `${ev.title} ${ev.description || ''}`,
+    );
+    const matchesCategory =
+      selectedCategory === 'todos' ||
+      eventContent.includes(normalizeLocationText(selectedCategory));
+
+    return matchesTerm && matchesCity && matchesCategory;
   });
 
   return (

@@ -59,7 +59,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ organizer,
         // Fallback local se não conectado
         setMetrics({
           totalNetRevenue: 12450.00,
-          totalPlatformFee: 1380.00,
+          totalPlatformFee: 1082.61,
           totalTicketsSold: 185,
           totalCapacity: 400,
           totalCheckins: 42,
@@ -204,7 +204,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ organizer,
         <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition">
           <div className="flex items-center justify-between mb-4">
             <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
-              Receita Líquida
+              Disponível para Saque
             </span>
             <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
               <DollarSign className="w-5 h-5" />
@@ -215,7 +215,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ organizer,
           </div>
           <p className="text-[11px] text-emerald-600 font-semibold mt-1 flex items-center gap-1">
             <TrendingUp className="w-3.5 h-3.5" />
-            <span>Líquido a receber via Pix</span>
+            <span>92% do valor das vendas</span>
           </p>
         </div>
 
@@ -223,7 +223,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ organizer,
         <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition">
           <div className="flex items-center justify-between mb-4">
             <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
-              Taxas da Plataforma
+              Retenção da Plataforma
             </span>
             <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
               <Percent className="w-5 h-5" />
@@ -233,7 +233,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ organizer,
             {formatCurrency(metrics.totalPlatformFee)}
           </div>
           <p className="text-[11px] text-gray-400 mt-1">
-            {metrics.paidOrdersCount} pedidos confirmados
+            8% reservado à conta administrativa; indisponível para saque do produtor · {metrics.paidOrdersCount} pedidos
           </p>
         </div>
 

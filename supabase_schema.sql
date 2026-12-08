@@ -111,7 +111,7 @@ CREATE TABLE IF NOT EXISTS public.ticket_batches (
 );
 
 COMMENT ON TABLE public.ticket_batches IS 'Lotes de ingressos de cada evento com controle de estoque.';
-COMMENT ON COLUMN public.ticket_batches.fee_percentage IS 'Taxa da plataforma sobre este lote. Ex: 10 = 10%.';
+COMMENT ON COLUMN public.ticket_batches.fee_percentage IS 'Compatibilidade com lotes existentes; a divisão das vendas é fixa em 92% para o organizador e 8% para a plataforma.';
 COMMENT ON COLUMN public.ticket_batches.available_quantity IS 'Estoque disponível em tempo real (decrementado na reserva, restaurado na expiração).';
 
 -- -----------------------------------------------------------------------------
@@ -142,8 +142,8 @@ CREATE TABLE IF NOT EXISTS public.orders (
 
 COMMENT ON TABLE public.orders IS 'Pedidos de compra de ingressos. Expiram automaticamente se não pagos.';
 COMMENT ON COLUMN public.orders.expires_at IS 'Prazo de pagamento. Após este timestamp o pedido é expirado e o estoque devolvido.';
-COMMENT ON COLUMN public.orders.platform_fee_amount IS 'Valor retido pela plataforma (calculado de fee_percentage).';
-COMMENT ON COLUMN public.orders.organizer_amount IS 'Valor líquido a ser repassado ao organizador.';
+COMMENT ON COLUMN public.orders.platform_fee_amount IS '8% do valor total da venda, reservado à conta principal da plataforma.';
+COMMENT ON COLUMN public.orders.organizer_amount IS '92% do valor total da venda, líquido a ser repassado ao organizador.';
 
 -- -----------------------------------------------------------------------------
 -- 2.6 ORDER_ITEMS
@@ -302,7 +302,6 @@ DECLARE
     v_item_batch_id     UUID;
     v_item_quantity     INTEGER;
     v_item_total        NUMERIC(10,2);
-    v_item_fee          NUMERIC(10,2);
 BEGIN
     -- Validação básica: p_items não pode ser nulo ou vazio
     IF p_items IS NULL OR jsonb_array_length(p_items) = 0 THEN
@@ -366,13 +365,11 @@ BEGIN
 
         -- Acumula os valores financeiros
         v_item_total   := v_batch.price * v_item_quantity;
-        v_item_fee     := ROUND(v_item_total * (v_batch.fee_percentage / 100.0), 2);
-
         v_total_amount     := v_total_amount     + v_item_total;
-        v_platform_fee     := v_platform_fee     + v_item_fee;
     END LOOP;
 
-    -- Calcula o valor líquido do organizador
+    -- Reserva 8% para a plataforma e deixa 92% disponíveis ao organizador.
+    v_platform_fee := ROUND(v_total_amount * 0.08, 2);
     v_organizer_amount := v_total_amount - v_platform_fee;
 
     -- Cria o pedido com expiração de 10 minutos
